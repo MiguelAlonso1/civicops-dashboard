@@ -30,7 +30,7 @@ public static class ThemeEndpoints
             var target = !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith('/')
                 && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\") ? returnUrl : "/";
             return Results.LocalRedirect(target);
-        }).ExcludeFromDescription();
+        }).AllowAnonymous().ExcludeFromDescription(); // the login page toggle must work before sign-in (fallback policy requires a user)
 
     /// <summary>The shared parent domain on alonsomiguel.com and its subdomains; null (host-only cookie) anywhere else, such as localhost.</summary>
     public static string? CookieDomainFor(string host) =>
