@@ -6,6 +6,7 @@
 - Fixed: a saved light or dark choice is no longer overridden live when the OS appearance changes (`ObserveSystemDarkModeChange` is only on while following the system), so the page and the toggle icon stay in sync.
 - The browser tab color (`theme-color`) now matches the theme instead of always being dark.
 - On alonsomiguel.com and its subdomains the `theme` cookie is set for `Domain=alonsomiguel.com`, so the portfolio and both demos share one choice; the older host-only cookie is removed on switch. Localhost keeps a host-only cookie.
+- Fixed: the theme switch on the login page did nothing when signed out. `/theme/{mode}` fell under the sign-in-required fallback policy, so it redirected to the login page without saving the choice; it is now `AllowAnonymous`.
 - Tests for both cases and the endpoint.
 - Security: Microsoft.AspNetCore.Identity.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Sqlite and Microsoft.AspNetCore.Mvc.Testing 11.0.0 -> 11.0.1 (fixes GHSA-47j5-f64q-w7xc and GHSA-fq9x-gv3c-8fxr in the Identity packages), and the test project pins Microsoft.Extensions.Validation 11.0.1 (MudBlazor pulled in 10.0.x, flagged GHSA-rqwp-67g9-2w53). Restore failed with these as warnings-as-errors.
 
