@@ -130,3 +130,14 @@ img { max-width: 100%; }
 @media (min-width: 1280px) { .chart-fill .mud-chart, .chart-fill .mud-chart-line { height: 440px; } }
 /* Phones: the chart's viewBox scales down with width, so a shorter box avoids dead space */
 @media (max-width: 599px) { .chart-wrap .mud-chart, .chart-wrap .mud-chart-line { height: 220px; } }
+
+/* Theme with no saved choice (no theme cookie): follow the OS from the first paint, no JS.
+   The html class comes from App.razor; the light palette from SystemLightPalette; the toggle shows the button that fits. */
+html.theme-system { color-scheme: dark; background-color: #0B1120; }
+@media (prefers-color-scheme: light) {
+    html.theme-system { color-scheme: light; background-color: #F8FAFC; }
+    .system-dark-only { display: none !important; }
+}
+@media not all and (prefers-color-scheme: light) {
+    .system-light-only { display: none !important; }
+}
