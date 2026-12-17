@@ -2,7 +2,13 @@
 @implements IDisposable
 @inject NavigationManager Nav
 
-<MudThemeProvider @ref="_themeProvider" Theme="AppTheme.Theme" IsDarkMode="_isDark" />
+@* A saved choice is never overridden by an OS appearance change; with no choice the theme follows the OS. *@
+<MudThemeProvider @ref="_themeProvider" Theme="AppTheme.Theme" IsDarkMode="_isDark" ObserveSystemDarkModeChange="@FollowSystem" />
+@if (FollowSystem)
+{
+    @* Light palette under prefers-color-scheme: light, so light-mode visitors get light colors on the first paint (no dark flash). *@
+    <SystemLightPalette Theme="AppTheme.Theme" IsDarkMode="false" ObserveSystemDarkModeChange="false" />
+}
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -26,11 +32,26 @@
                 <MudChip T="string" Size="Size.Small" Color="@UiHelpers.RoleColor(RoleOf(context.User))" Variant="Variant.Filled" Class="d-none d-sm-inline-flex mr-2">@RoleOf(context.User)</MudChip>
             </Authorized>
         </AuthorizeView>
-        <MudTooltip Text="@(_isDark ? "Switch to light theme" : "Switch to dark theme")">
-            <MudIconButton Icon="@(_isDark ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)"
-                           Color="Color.Inherit" Href="@ThemeHref" data-enhance-nav="false"
-                           aria-label="@(_isDark ? "Switch to light theme" : "Switch to dark theme")" />
-        </MudTooltip>
+        @if (FollowSystem)
+        {
+            @* No saved choice: CSS shows the button that matches the OS appearance, correct from the first paint. *@
+            <MudTooltip Text="Switch to light theme" RootClass="system-dark-only">
+                <MudIconButton Icon="@Icons.Material.Rounded.LightMode" Color="Color.Inherit" Href="@ThemeHref("light")"
+                               data-enhance-nav="false" aria-label="Switch to light theme" />
+            </MudTooltip>
+            <MudTooltip Text="Switch to dark theme" RootClass="system-light-only">
+                <MudIconButton Icon="@Icons.Material.Rounded.DarkMode" Color="Color.Inherit" Href="@ThemeHref("dark")"
+                               data-enhance-nav="false" aria-label="Switch to dark theme" />
+            </MudTooltip>
+        }
+        else
+        {
+            <MudTooltip Text="@(_isDark ? "Switch to light theme" : "Switch to dark theme")">
+                <MudIconButton Icon="@(_isDark ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)"
+                               Color="Color.Inherit" Href="@ThemeHref(_isDark ? "light" : "dark")" data-enhance-nav="false"
+                               aria-label="@(_isDark ? "Switch to light theme" : "Switch to dark theme")" />
+            </MudTooltip>
+        }
         <AuthorizeView>
             <Authorized>
                 <form method="post" action="/account/logout" class="d-inline-flex">
@@ -90,8 +111,10 @@
     private bool _isDark = true;
     private bool _drawerOpen = true;
 
-    private string ThemeHref =>
-        $"/theme/{(_isDark ? "light" : "dark")}?returnUrl={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
+    private bool FollowSystem => ThemeMode is not ("light" or "dark");
+
+    private string ThemeHref(string mode) =>
+        $"/theme/{mode}?returnUrl={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
 
     private static string RoleOf(System.Security.Claims.ClaimsPrincipal u) => Actor.From(u)?.Role ?? "";
 
@@ -110,7 +133,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || ThemeMode is "light" or "dark") return;
+        if (!firstRender || !FollowSystem) return;
         // No explicit choice: follow the system preference, live.
         _isDark = await _themeProvider.GetSystemDarkModeAsync();
         await _themeProvider.WatchSystemDarkModeAsync(async dark =>

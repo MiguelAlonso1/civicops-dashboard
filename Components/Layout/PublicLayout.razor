@@ -1,6 +1,11 @@
 @inherits LayoutComponentBase
 
-<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="@(ThemeMode != "light")" />
+<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="@(ThemeMode != "light")" ObserveSystemDarkModeChange="@FollowSystem" />
+@if (FollowSystem)
+{
+    @* No saved choice: the light palette applies when the OS is in light mode, from the first paint (this page has no circuit). *@
+    <SystemLightPalette Theme="AppTheme.Theme" IsDarkMode="false" ObserveSystemDarkModeChange="false" />
+}
 <MudPopoverProvider />
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -13,9 +18,20 @@
     <footer class="public-footer">
         <MudText Typo="Typo.caption" Color="Color.Secondary">CivicOps v@(AppInfo.Version) &middot; Demo with synthetic data &middot; Not affiliated with any government</MudText>
         <div class="d-flex align-center mt-1">
-            <MudIconButton Icon="@(ThemeMode == "light" ? Icons.Material.Rounded.DarkMode : Icons.Material.Rounded.LightMode)"
-                           Href="@ThemeHref" data-enhance-nav="false" Color="Color.Inherit" Size="Size.Small"
-                           aria-label="@(ThemeMode == "light" ? "Switch to dark theme" : "Switch to light theme")" />
+            @if (FollowSystem)
+            {
+                @* CSS shows the button that matches the OS appearance. *@
+                <MudIconButton Icon="@Icons.Material.Rounded.LightMode" Href="@ThemeHref("light")" data-enhance-nav="false"
+                               Color="Color.Inherit" Size="Size.Small" Class="system-dark-only" aria-label="Switch to light theme" />
+                <MudIconButton Icon="@Icons.Material.Rounded.DarkMode" Href="@ThemeHref("dark")" data-enhance-nav="false"
+                               Color="Color.Inherit" Size="Size.Small" Class="system-light-only" aria-label="Switch to dark theme" />
+            }
+            else
+            {
+                <MudIconButton Icon="@(ThemeMode == "light" ? Icons.Material.Rounded.DarkMode : Icons.Material.Rounded.LightMode)"
+                               Href="@ThemeHref(ThemeMode == "light" ? "dark" : "light")" data-enhance-nav="false" Color="Color.Inherit" Size="Size.Small"
+                               aria-label="@(ThemeMode == "light" ? "Switch to dark theme" : "Switch to light theme")" />
+            }
         </div>
     </footer>
 </main>
@@ -24,6 +40,8 @@
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [CascadingParameter(Name = "ThemeMode")] private string? ThemeMode { get; set; }
 
-    private string ThemeHref =>
-        $"/theme/{(ThemeMode == "light" ? "dark" : "light")}?returnUrl={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
+    private bool FollowSystem => ThemeMode is not ("light" or "dark");
+
+    private string ThemeHref(string mode) =>
+        $"/theme/{mode}?returnUrl={Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri))}";
 }
