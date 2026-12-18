@@ -64,12 +64,13 @@
     </MudAppBar>
 
     <MudDrawer @bind-Open="_drawerOpen" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md" ClipMode="DrawerClipMode.Always" Elevation="0" Class="app-drawer">
+        @* No OnClick on these links: MudNavLink renders a plain div (no link) when OnClick is set. As real links, the drawer closes itself on navigation below the Md breakpoint and stays open on desktop. *@
         <MudNavMenu Class="pt-3" aria-label="Main navigation">
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Dashboard" OnClick="CloseDrawer">Overview</MudNavLink>
-            <MudNavLink Href="/requests" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.ListAlt" OnClick="CloseDrawer">Requests</MudNavLink>
-            <MudNavLink Href="/districts" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.LocationCity" OnClick="CloseDrawer">Districts</MudNavLink>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Dashboard">Overview</MudNavLink>
+            <MudNavLink Href="/requests" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.ListAlt">Requests</MudNavLink>
+            <MudNavLink Href="/districts" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.LocationCity">Districts</MudNavLink>
             <AuthorizeView Roles="@Roles.Admin">
-                <MudNavLink Href="/admin" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.AdminPanelSettings" OnClick="CloseDrawer">Admin</MudNavLink>
+                <MudNavLink Href="/admin" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Rounded.AdminPanelSettings">Admin</MudNavLink>
             </AuthorizeView>
         </MudNavMenu>
         <AuthorizeView>
@@ -120,8 +121,6 @@
 
     private static string Initials(string? name) =>
         string.Concat((name ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
-
-    private void CloseDrawer() => _drawerOpen = false;
 
     protected override void OnInitialized()
     {
